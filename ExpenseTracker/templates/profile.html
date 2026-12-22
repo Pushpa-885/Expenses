@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Profile | My Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Your account</span><h1>Profile</h1><p>Keep your account details up to date.</p></div>
+<section class="form-card profile-card">
+  <div class="profile-intro"><span class="profile-avatar"><i class="bi bi-person"></i></span><div><h2>{{ user.username }}</h2><p>Member since {{ user.date_joined|date:"F Y" }}</p></div></div>
+  <form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="form-error-box">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-purple mt-2" type="submit">Save profile</button></form>
+</section>
+{% endblock %}

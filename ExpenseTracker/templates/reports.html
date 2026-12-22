@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reports | My Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3"><div><span class="eyebrow">A clearer picture</span><h1>Your reports</h1><p>Small patterns add up to meaningful progress.</p></div><a class="btn btn-purple" href="{% url 'download_report' %}"><i class="bi bi-download me-2"></i>Download CSV</a></div>
+<section class="summary-grid report-summary">
+  <article class="summary-card expense-card"><div class="summary-card-top"><span>Today’s expenses</span><i class="bi bi-sun"></i></div><strong>{{ daily_expenses|floatformat:2 }}</strong><small>So far today</small></article>
+  <article class="summary-card lavender-card"><div class="summary-card-top"><span>This week</span><i class="bi bi-calendar-week"></i></div><strong>{{ weekly_expenses|floatformat:2 }}</strong><small>Since Monday</small></article>
+  <article class="summary-card income-card"><div class="summary-card-top"><span>This month</span><i class="bi bi-calendar-heart"></i></div><strong>{{ monthly_expenses|floatformat:2 }}</strong><small>Expenses this month</small></article>
+  <article class="summary-card white-card"><div class="summary-card-top"><span>Total income</span><i class="bi bi-graph-up-arrow"></i></div><strong>{{ total_income|floatformat:2 }}</strong><small>All time</small></article>
+  <article class="summary-card expense-card"><div class="summary-card-top"><span>Total expenses</span><i class="bi bi-graph-down-arrow"></i></div><strong>{{ total_expenses|floatformat:2 }}</strong><small>All time</small></article>
+  <article class="summary-card lavender-card"><div class="summary-card-top"><span>Available balance</span><i class="bi bi-wallet2"></i></div><strong>{{ balance|floatformat:2 }}</strong><small>Income less expenses</small></article>
+</section>
+<section class="panel table-panel"><div class="section-heading"><div><h2>Category-wise report</h2><p>This month’s expenses by category</p></div></div>{% if category_rows %}<div class="table-responsive"><table class="table transaction-table align-middle"><thead><tr><th>Category</th><th class="text-end">Total spent this month</th></tr></thead><tbody>{% for row in category_rows %}<tr><td>{{ row.category__name }}</td><td class="text-end amount-cell expense">{{ row.total|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-flower1"></i><p>No expenses recorded this month yet.</p></div>{% endif %}</section>
+{% endblock %}

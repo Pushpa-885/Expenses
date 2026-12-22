@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Transactions | My Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3"><div><span class="eyebrow">Your money story</span><h1>Transaction history</h1><p>Search, filter, and manage your activity.</p></div><div class="d-flex gap-2"><a class="btn btn-soft" href="{% url 'add_income' %}"><i class="bi bi-plus-lg me-1"></i>Income</a><a class="btn btn-purple" href="{% url 'add_expense' %}"><i class="bi bi-plus-lg me-1"></i>Expense</a></div></div>
+<section class="panel filter-panel">
+  <form method="get" class="filter-form">
+    <div class="filter-search"><label class="visually-hidden" for="{{ filter_form.q.id_for_label }}">Search transactions</label><i class="bi bi-search"></i>{{ filter_form.q }}</div>
+    <div><label class="visually-hidden" for="{{ filter_form.type.id_for_label }}">Transaction type</label>{{ filter_form.type }}</div>
+    <div><label class="visually-hidden" for="{{ filter_form.category.id_for_label }}">Category</label>{{ filter_form.category }}</div>
+    <div><label class="visually-hidden" for="{{ filter_form.date_from.id_for_label }}">From date</label>{{ filter_form.date_from }}</div>
+    <div><label class="visually-hidden" for="{{ filter_form.date_to.id_for_label }}">To date</label>{{ filter_form.date_to }}</div>
+    <button class="btn btn-purple" type="submit">Apply filters</button><a class="btn btn-soft" href="{% url 'transactions' %}">Clear</a>
+  </form>
+  {% if filter_form.errors %}<div class="filter-errors" role="alert">{{ filter_form.errors }}</div>{% endif %}
+</section>
+<section class="panel table-panel">
+  {% if transactions %}<div class="table-responsive"><table class="table transaction-table align-middle"><thead><tr><th>Transaction name</th><th>Category</th><th>Amount</th><th>Type</th><th>Date</th><th>Payment method</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for item in transactions %}<tr>
+    <td><strong>{{ item.title }}</strong>{% if item.description %}<small class="d-block text-muted text-truncate description-cell">{{ item.description }}</small>{% endif %}</td>
+    <td>{{ item.category.name }}</td><td class="amount-cell {{ item.transaction_type }}">{% if item.transaction_type == "income" %}+{% else %}−{% endif %}{{ item.amount|floatformat:2 }}</td><td><span class="type-pill {{ item.transaction_type }}">{{ item.get_transaction_type_display }}</span></td><td>{{ item.date|date:"M j, Y" }}</td><td>{{ item.get_payment_method_display }}</td>
+    <td><div class="action-buttons"><a class="icon-action" href="{% url 'edit_transaction' item.pk %}" aria-label="Edit {{ item.title }}" title="Edit"><i class="bi bi-pencil"></i></a><a class="icon-action delete-action" href="{% url 'delete_transaction' item.pk %}" aria-label="Delete {{ item.title }}" title="Delete"><i class="bi bi-trash3"></i></a></div></td>
+  </tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-search"></i><p>No transactions match these filters.</p><a class="text-link" href="{% url 'transactions' %}">Clear filters</a></div>{% endif %}
+</section>
+{% endblock %}

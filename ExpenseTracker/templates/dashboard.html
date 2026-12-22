@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | My Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div><span class="eyebrow">Your money, in bloom</span><h1>Welcome to My Expense Tracker!</h1><p>Here’s how your finances are doing, {{ user.first_name|default:user.username }}.</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-soft" href="{% url 'add_income' %}"><i class="bi bi-plus-lg me-1"></i>Add income</a><a class="btn btn-purple" href="{% url 'add_expense' %}"><i class="bi bi-plus-lg me-1"></i>Add expense</a></div>
+</div>
+<section class="summary-grid">
+  <article class="summary-card lavender-card"><div class="summary-card-top"><span>Total balance</span><i class="bi bi-wallet2"></i></div><strong>{{ balance|floatformat:2 }}</strong><small>Income less expenses</small></article>
+  <article class="summary-card income-card"><div class="summary-card-top"><span>Total income</span><i class="bi bi-graph-up-arrow"></i></div><strong>{{ income|floatformat:2 }}</strong><small>Across all your transactions</small></article>
+  <article class="summary-card expense-card"><div class="summary-card-top"><span>Total expenses</span><i class="bi bi-graph-down-arrow"></i></div><strong>{{ expenses|floatformat:2 }}</strong><small>{{ monthly_expenses|floatformat:2 }} this month</small></article>
+  <article class="summary-card white-card"><div class="summary-card-top"><span>Transactions</span><i class="bi bi-receipt"></i></div><strong>{{ transaction_count }}</strong><small>All recorded activity</small></article>
+</section>
+<section class="chart-grid">
+  <article class="panel chart-panel"><div class="section-heading"><div><h2>Monthly expense summary</h2><p>Your spending over the last six months</p></div><span class="heading-icon"><i class="bi bi-bar-chart-line"></i></span></div><div class="chart-box"><canvas id="monthlyChart" aria-label="Bar chart showing monthly expenses" role="img"></canvas></div></article>
+  <article class="panel chart-panel"><div class="section-heading"><div><h2>Category-wise expenses</h2><p>This month at a glance</p></div><span class="heading-icon pink-icon"><i class="bi bi-pie-chart"></i></span></div>{% if category_names_json != "[]" %}<div class="chart-box doughnut-box"><canvas id="categoryChart" aria-label="Pie chart showing expenses by category" role="img"></canvas></div>{% else %}<div class="chart-empty"><i class="bi bi-flower1"></i><p>Your category chart will bloom when you add an expense.</p></div>{% endif %}</article>
+  <article class="panel chart-panel chart-wide"><div class="section-heading"><div><h2>Income versus expenses</h2><p>Monthly money flow over the last six months</p></div><span class="heading-icon"><i class="bi bi-activity"></i></span></div><div class="chart-box line-chart-box"><canvas id="flowChart" aria-label="Line chart comparing income and expenses each month" role="img"></canvas></div></article>
+</section>
+<section class="panel recent-panel">
+  <div class="section-heading"><div><h2>Recent transactions</h2><p>A little look at where your money is moving</p></div><a class="text-link" href="{% url 'transactions' %}">View all <i class="bi bi-arrow-right"></i></a></div>
+  {% if recent_transactions %}<div class="table-responsive"><table class="table transaction-table align-middle"><thead><tr><th>Transaction</th><th>Category</th><th>Type</th><th>Date</th><th class="text-end">Amount</th></tr></thead><tbody>{% for item in recent_transactions %}<tr><td><span class="table-icon"><i class="bi {% if item.transaction_type == 'income' %}bi-arrow-down-left{% else %}bi-bag{% endif %}"></i></span><strong>{{ item.title }}</strong></td><td>{{ item.category.name }}</td><td><span class="type-pill {{ item.transaction_type }}">{{ item.get_transaction_type_display }}</span></td><td>{{ item.date|date:"M j, Y" }}</td><td class="text-end amount-cell {{ item.transaction_type }}">{% if item.transaction_type == "income" %}+{% else %}−{% endif %}{{ item.amount|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-stars"></i><p>Your first transaction is a lovely place to start.</p><a class="btn btn-purple btn-sm" href="{% url 'add_expense' %}">Add an expense</a></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{{ category_names_json|json_script:"category-names-data" }}
+{{ category_values_json|json_script:"category-values-data" }}
+{{ category_colors_json|json_script:"category-colors-data" }}
+{{ month_names_json|json_script:"month-names-data" }}
+{{ month_income_json|json_script:"month-income-data" }}
+{{ month_expense_json|json_script:"month-expense-data" }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const readData = (id) => JSON.parse(document.getElementById(id).textContent);
+    const colors = ["#7952A0", "#C8A2E8", "#F8C8DC", "#B4789A", "#9A76B5", "#E6D6F5", "#DA8FAF", "#A18591", "#D9B6D0"];
+    const labels = readData("month-names-data");
+    const income = readData("month-income-data");
+    const expenses = readData("month-expense-data");
+    const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+    new Chart(document.getElementById("monthlyChart"), {
+      type: "bar",
+      data: { labels, datasets: [{ label: "Expenses", data: expenses, backgroundColor: "#F8C8DC", borderRadius: 7, maxBarThickness: 32 }] },
+      options: { ...commonOptions, scales: { x: { grid: { display: false }, ticks: { color: "#8A7D91" } }, y: { beginAtZero: true, grid: { color: "#F1EAF3" }, ticks: { color: "#8A7D91" } } } }
+    });
+    const categoryCanvas = document.getElementById("categoryChart");
+    if (categoryCanvas) {
+      new Chart(categoryCanvas, {
+        type: "doughnut",
+        data: { labels: readData("category-names-data"), datasets: [{ data: readData("category-values-data"), backgroundColor: readData("category-colors-data"), borderColor: "#fff", borderWidth: 4, hoverOffset: 8 }] },
+        options: { ...commonOptions, cutout: "66%", plugins: { legend: { position: "bottom", labels: { color: "#716479", usePointStyle: true, pointStyle: "circle", padding: 15, font: { family: "DM Sans", size: 11 } } } } }
+      });
+    }
+    new Chart(document.getElementById("flowChart"), {
+      type: "line",
+      data: { labels, datasets: [{ label: "Income", data: income, borderColor: "#7952A0", backgroundColor: "#7952A0", tension: .36, pointRadius: 3, pointHoverRadius: 5 }, { label: "Expenses", data: expenses, borderColor: "#E6A5C1", backgroundColor: "#E6A5C1", tension: .36, pointRadius: 3, pointHoverRadius: 5 }] },
+      options: { ...commonOptions, plugins: { legend: { display: true, position: "bottom", labels: { color: "#716479", usePointStyle: true, pointStyle: "circle", padding: 17 } } }, scales: { x: { grid: { display: false }, ticks: { color: "#8A7D91" } }, y: { beginAtZero: true, grid: { color: "#F1EAF3" }, ticks: { color: "#8A7D91" } } } }
+    });
+  });
+</script>
+{% endblock %}

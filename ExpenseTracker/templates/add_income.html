@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Add income | My Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Good things coming in</span><h1>Add income</h1><p>Record salary, a scholarship, or any other income.</p></div>
+<section class="form-card transaction-form-card income-form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error-box">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">{% for field in form %}<div class="form-field {% if field.name == 'description' %}field-full{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}</div>
+    <div class="form-actions"><a class="btn btn-soft" href="{% url 'dashboard' %}">Cancel</a><button class="btn btn-purple" type="submit"><i class="bi bi-check2 me-1"></i>Save income</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Welcome | My Expense Tracker{% endblock %}
+{% block content %}
+<section class="hero-card">
+  <div class="hero-copy">
+    <span class="eyebrow"><i class="bi bi-stars"></i> A little more mindful, every day</span>
+    <h1>Welcome to <span>My Expense Tracker!</span></h1>
+    <p class="hero-text">Make room for what matters. Keep your spending clear, your goals close, and your finances feeling beautifully in balance.</p>
+    <div class="d-flex flex-wrap gap-3">
+      <a class="btn btn-purple btn-lg" href="{% url 'register' %}">Get started <i class="bi bi-arrow-right ms-2"></i></a>
+      <a class="btn btn-soft btn-lg" href="{% url 'login' %}">I already have an account</a>
+    </div>
+    <div class="hero-assurance"><i class="bi bi-shield-check"></i> Your finances stay private to your account.</div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-flower"><i class="bi bi-flower1"></i></div>
+    <div class="art-card"><span class="art-card-label">Your balance</span><strong>$2,840.50</strong><span class="art-card-change"><i class="bi bi-stars"></i> A fresh start feels good</span></div>
+    <span class="float-dot dot-one"></span><span class="float-dot dot-two"></span><span class="float-dot dot-three"></span>
+  </div>
+</section>
+<section class="feature-row" aria-label="Features">
+  <article class="feature-card"><span class="feature-icon"><i class="bi bi-pie-chart"></i></span><h2>See the whole picture</h2><p>Simple charts make your spending patterns easy to understand.</p></article>
+  <article class="feature-card"><span class="feature-icon pink-icon"><i class="bi bi-heart"></i></span><h2>Make it yours</h2><p>Keep income and expenses together in one calming place.</p></article>
+  <article class="feature-card"><span class="feature-icon"><i class="bi bi-lock"></i></span><h2>Just for you</h2><p>Your account and transactions are private to your login.</p></article>
+</section>
+{% endblock %}
